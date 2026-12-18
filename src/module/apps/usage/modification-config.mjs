@@ -1,3 +1,4 @@
+import { changeMode } from "../../helpers/effect-compat.mjs";
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -439,7 +440,7 @@ export default class ModificationConfig extends HandlebarsApplicationMixin(Appli
 			const _changes = modification._effect.changes.map(i => {
 				const change = {
 					original: i.key,
-					mode: i.mode,
+					mode: changeMode(i),
 					value: i.value,
 					priority: i.priority,
 					apply: modification.apply,

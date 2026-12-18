@@ -1,6 +1,8 @@
 
 
-export default class SkyfallEffectData extends foundry.abstract.TypeDataModel {
+import { EffectDataModel, IS_V14 } from "../../helpers/effect-compat.mjs";
+
+export default class SkyfallEffectData extends EffectDataModel {
 	/* -------------------------------------------- */
 	/*  Data Schema                                 */
 	/* -------------------------------------------- */
@@ -11,6 +13,8 @@ export default class SkyfallEffectData extends foundry.abstract.TypeDataModel {
 		const _fields = skyfall.data.fields;
 		
 		return {
+			// v14: o core exige o campo `changes` (com type/phase/priority) em todo modelo de efeito
+			...(IS_V14 ? super.defineSchema() : {}),
 			specialDuration: new fields.StringField({
 				required: true,
 				blank:true,

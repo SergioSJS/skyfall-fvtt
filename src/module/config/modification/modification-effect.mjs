@@ -1,8 +1,9 @@
+import { EFFECT_MODES, effectChanges, toCoreChangeData } from "../../helpers/effect-compat.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 const {
 	Coin, DiceTerm, Die, FateDie, FunctionTerm, NumericTerm, OperatorTerm, ParentheticalTerm, PoolTerm, RollTerm, StringTerm
 } = foundry.dice.terms;
-const MODE = CONST.ACTIVE_EFFECT_MODES;
+const MODE = EFFECT_MODES;
 
 export default class EffectModification {
 	
@@ -82,7 +83,7 @@ export default class EffectModification {
 			default:
 				
 				
-				for (const _change of effect.changes) {
+				for (const _change of effectChanges(effect)) {
 					console.warn(_change, change);
 					if ( change.key != '*' && change.key != _change.key ) continue;
 					fn.call(this, _change, change);
@@ -101,12 +102,12 @@ export default class EffectModification {
 
 	static includeChange(effect, change) {
 		if (change.condition.flavor == effect.name) {
-			effect.changes.push({
+			effectChanges(effect).push(...toCoreChangeData([{
 				key: change.key,
 				mode: change.mode,
 				value: change.value,
 				priority: change.priority,
-			});
+			}]));
 		}
 	}
 

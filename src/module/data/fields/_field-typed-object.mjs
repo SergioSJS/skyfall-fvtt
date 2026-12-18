@@ -169,7 +169,7 @@ export class v13TypedObjectField extends ObjectField {
     }
 
     // No updates applied
-    if ( isEmpty(schemaDiff) ) delete difference[key];
+    if ( foundry.utils.isEmpty(schemaDiff) ) delete difference[key];
   }
 
   /* -------------------------------------------- */
@@ -222,7 +222,7 @@ export class v13TypedObjectField extends ObjectField {
     const results = {};
     for ( const key in data ) {
       const r = this.element.apply(fn, data[key], options);
-      if ( !options.filter || !isEmpty(r) ) results[key] = r;
+      if ( !options.filter || !foundry.utils.isEmpty(r) ) results[key] = r;
     }
     return results;
   }
@@ -231,7 +231,7 @@ export class v13TypedObjectField extends ObjectField {
 
   /** @override */
   _addTypes(source, changes, options={}) {
-    if ( (getType(source) !== "Object") || (getType(changes) !== "Object") ) return;
+    if ( (foundry.utils.getType(source) !== "Object") || (foundry.utils.getType(changes) !== "Object") ) return;
     for ( const key in changes ) this.element._addTypes(source[key], changes[key], options);
   }
 
@@ -253,7 +253,7 @@ export class v13TypedObjectField extends ObjectField {
    */
   migrateSource(sourceData, fieldData) {
     if ( !(this.element.migrateSource instanceof Function) ) return;
-    if ( getType(fieldData) !== "Object" ) return;
+    if ( foundry.utils.getType(fieldData) !== "Object" ) return;
     for ( const key in fieldData ) {
       if ( key.startsWith("-=") ) continue;
       this.element.migrateSource(sourceData, fieldData[key]);

@@ -7,3 +7,6 @@ dist/
 
 # Node Modules
 node_modules/
+# E2E
+sonda*.png
+print-*.png

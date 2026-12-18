@@ -1,6 +1,7 @@
+import { EFFECT_MODES, applyChangeToField } from "../../helpers/effect-compat.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 const rollTerms = foundry.dice.terms;
-const MODE = CONST.ACTIVE_EFFECT_MODES;
+const MODE = EFFECT_MODES;
 
 export default class ActorModification {
 
@@ -56,7 +57,7 @@ export default class ActorModification {
 					}
 				} else field = actor.schema.getField(change.key);
 				if ( field ) {
-					ActiveEffect.applyField(actor, change, field);
+					applyChangeToField(actor, change, field);
 				}
 				break;
 		}

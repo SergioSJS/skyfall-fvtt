@@ -138,6 +138,9 @@ export default class Partner extends Creature {
 	async _preCreate(data, options, user) {
 		if ( user.id != game.user.id) return false;
 		let attackItem = await fromUuid("Compendium.skyfall.items.Item.7LGIPMXkxWcjsg7E");
+		// O compêndio "skyfall.items" saiu do sistema (conteúdo foi para o skyfall-core):
+		// sem ele, cria o parceiro sem o ataque padrão em vez de falhar a criação.
+		if (!attackItem) return;
 		attackItem = attackItem.toObject(true);
 		attackItem.flags.skyfall ??= {}
 		attackItem.flags.skyfall.attack = true;

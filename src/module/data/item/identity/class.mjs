@@ -83,6 +83,7 @@ export default class Class extends Identity {
 		if ( 'level' in source && !(source.level instanceof Number)) {
 			source.level = Number(source.level) || 1;
 		}
+		return super.migrateData(source);
 	}
 	
 	/* -------------------------------------------- */

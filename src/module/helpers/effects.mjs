@@ -1,3 +1,5 @@
+import { IS_V14 } from "./effect-compat.mjs";
+
 /**
  * Manage Active Effect instances through an Actor or Item Sheet via effect control buttons.
  * @param {MouseEvent} event      The left-click event on the effect control
@@ -18,7 +20,11 @@ export function onManageActiveEffect(event, owner) {
 		origin: owner.uuid,
 	}
 	effectData.icon = (['modification','temporary_modification'].includes(type) ? 'icons/svg/upgrade.svg' : 'icons/svg/aura.svg');
-	effectData['duration.rounds'] = (['temporary','temporary_modification'].includes(type) ? 1 : undefined );
+	if (['temporary','temporary_modification'].includes(type)) {
+		// v14: duração é {value, units}
+		if (IS_V14) effectData.duration = { value: 1, units: 'rounds' };
+		else effectData['duration.rounds'] = 1;
+	}
 	effectData.disabled = (['modification','temporary_modification','inactive'].includes(type));
 	
 	if ( ['modification','temporary_modification'].includes(type) ) effectData.type = 'modification';

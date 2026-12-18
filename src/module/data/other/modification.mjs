@@ -1,7 +1,9 @@
 /**
  * Data schema, attributes, and methods specific to Modification type ActiveEffects.
  */
-export default class Modification extends foundry.abstract.TypeDataModel {
+import { EffectDataModel, EFFECT_MODES, IS_V14 } from "../../helpers/effect-compat.mjs";
+
+export default class Modification extends EffectDataModel {
 	static _RESOURCES = {
 		hp: { id: "hp", label: "SKYFALL.ACTOR.RESOURCES.HP" },
 		ep: { id: "ep", label: "SKYFALL.ACTOR.RESOURCES.EP" },
@@ -74,8 +76,16 @@ export default class Modification extends foundry.abstract.TypeDataModel {
 			changes: new fields.ArrayField(new fields.SchemaField({
 				key: new fields.StringField({required: true, label: "EFFECT.ChangeKey"}),
 				value: new fields.StringField({required: true, label: "EFFECT.ChangeValue"}),
-				mode: new fields.NumberField({integer: true, initial: CONST.ACTIVE_EFFECT_MODES.ADD,
-					label: "EFFECT.ChangeMode"}),
+				// v13 guarda o modo numérico; o v14 exige `type` e `phase` string (o core migra mode -> type).
+				// As changes de modificação nunca são aplicadas pelo core ao ator (ver allApplicableEffects).
+				...(IS_V14 ? {
+					type: new fields.StringField({required: true, blank: false, initial: "add",
+						label: "EFFECT.FIELDS.changes.element.type.label"}),
+					phase: new fields.StringField({required: true, blank: false, initial: "initial"}),
+				} : {
+					mode: new fields.NumberField({integer: true, initial: EFFECT_MODES.ADD,
+						label: "EFFECT.ChangeMode"}),
+				}),
 				priority: new fields.NumberField()
 			})),
 		}

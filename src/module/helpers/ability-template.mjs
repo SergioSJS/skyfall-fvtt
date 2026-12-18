@@ -151,3 +151,54 @@ export default class AbilityTemplate extends foundry.canvas.placeables.MeasuredT
 		return targets;
 	}
 }
+
+/**
+ * Tipo de MeasuredTemplate (v13) para uma forma de área do Skyfall
+ * (`radius`, `sphere`, `cone`, `square`, `line`...).
+ * @param {string} shape
+ * @returns {"circle"|"cone"|"rect"|"ray"}
+ */
+export function templateTypeForShape(shape) {
+	const t = SYSTEM.areaTargets[shape]?.t ?? shape;
+	if (t === "line") return "ray";
+	return ["circle", "cone", "rect", "ray"].includes(t) ? t : "circle";
+}
+
+/**
+ * Foundry v14: MeasuredTemplate foi absorvido pelas Regions. Posiciona interativamente uma
+ * Region com a área da habilidade (mesmo gesto do template: mover, girar com a roda, clicar).
+ * @param {object} area
+ * @param {string} area.t           Tipo de template ("circle", "cone", "rect", "ray")
+ * @param {number} area.distance    Tamanho em unidades de grade
+ * @param {number} [area.width]     Largura da linha, em unidades de grade
+ * @param {string} [area.name]
+ * @returns {Promise<RegionDocument|null>}
+ */
+export async function placeAreaRegion({ t, distance, width, name }) {
+	if (!canvas.ready || !distance) return null;
+	const px = canvas.dimensions.distancePixels;
+	const size = distance * px;
+	let shape;
+	switch (t) {
+		case "cone":
+			shape = { type: "cone", x: 0, y: 0, radius: size, angle: 54, rotation: 0, curvature: "round" };
+			break;
+		case "rect":
+			shape = { type: "rectangle", x: 0, y: 0, width: size, height: size, anchorX: 0, anchorY: 0, rotation: 0 };
+			break;
+		case "ray":
+			shape = { type: "line", x: 0, y: 0, length: size, width: (width || canvas.dimensions.distance) * px, rotation: 0 };
+			break;
+		default:
+			shape = { type: "circle", x: 0, y: 0, radius: size };
+	}
+	return canvas.regions.placeRegion({
+		name: name || game.i18n.localize("DOCUMENT.Region"),
+		color: game.user.color,
+		shapes: [shape],
+		highlightMode: "coverage",
+		displayMeasurements: true,
+		visibility: CONST.REGION_VISIBILITY.ALWAYS,
+		ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
+	});
+}

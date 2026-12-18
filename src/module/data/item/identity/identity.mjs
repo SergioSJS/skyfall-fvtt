@@ -85,6 +85,7 @@ export default class Identity extends foundry.abstract.TypeDataModel {
 		if ('origin' in source && source.origin instanceof String) {
 			source.origin = [source.origin];
 		}
+		return super.migrateData(source);
 	}
 
 

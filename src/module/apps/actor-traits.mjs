@@ -86,7 +86,7 @@ export default class ActorTraits extends DocumentSheet {
 	}
 
 	#getDamage( context ){
-		let schema = getProperty(this.document.system.modifiers, this.target);
+		let schema = foundry.utils.getProperty(this.document.system.modifiers, this.target);
 		context.damageTypes = {};
 		for ( let [key, damage] of Object.entries(SYSTEM.DESCRIPTOR.DAMAGE) ) {
 			context.damageTypes[key] = {

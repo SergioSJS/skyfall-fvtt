@@ -1,5 +1,5 @@
 const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const {ACTIVE_EFFECT_MODES} = CONST;
+import { IS_V14 } from "../helpers/effect-compat.mjs";
 /**
  * @import {ApplicationClickAction, ApplicationFormSubmission, ApplicationTab} from "../_types.mjs";
  */
@@ -24,8 +24,14 @@ export default class SkyfallActiveEffectConfig extends foundry.applications.shee
 		header: {template: "systems/skyfall/templates/v2/effect/header.hbs"},
 		tags: {template: "templates/generic/tab-navigation.hbs"},
 		details: {template: "systems/skyfall/templates/v2/effect/details.hbs"},
-		duration: {template: "systems/skyfall/templates/v2/effect/duration.hbs"},
-		changes: {template: "systems/skyfall/templates/v2/effect/changes.hbs"},
+		// v14: duração virou {value, units} e as changes moveram para system.changes com `type`;
+		// as partes do core já tratam isso.
+		duration: IS_V14
+			? {template: "systems/skyfall/templates/v2/effect/duration-v14.hbs"}
+			: {template: "systems/skyfall/templates/v2/effect/duration.hbs"},
+		changes: IS_V14
+			? {...super.PARTS.changes}
+			: {template: "systems/skyfall/templates/v2/effect/changes.hbs"},
 		footer: {template: "templates/generic/form-footer.hbs"}
 	};
 

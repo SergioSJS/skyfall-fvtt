@@ -1,3 +1,4 @@
+import { CHANGES_PATH, toCoreChangeData } from "../../helpers/effect-compat.mjs";
 /**
  * Data schema, attributes, and methods shared by Creature type Actors.
  */
@@ -86,7 +87,8 @@ export default class Creature extends foundry.abstract.TypeDataModel {
 				nullable: false,
 				integer: true,
 				initial: 0,
-				min: 0,
+				// Sem `min`: o v14 valida o resultado de Active Effects contra o campo e descarta a
+				// change inteira se falhar (RD 1 com efeito -2 ficaria 1). O v13 permitia RD negativa.
 				label: "SKYFALL2.DamageReductionAbbr"
 			}),
 			initiative: new fields.EmbeddedDataField( _fields.InitiativeData, {
@@ -767,7 +769,7 @@ export default class Creature extends foundry.abstract.TypeDataModel {
 				const changes = [
 					{key: "system.modifiers.hp.totalExtra", mode: 2, value: roll.total * -1},
 				]
-				overload.update({"changes": changes});
+				overload.update({[CHANGES_PATH]: toCoreChangeData(changes)});
 				
 			} else if ( overload && value < max ) {
 				this.parent.toggleStatusEffect('arcaneoverload');
@@ -789,10 +791,10 @@ export default class Creature extends foundry.abstract.TypeDataModel {
 		// Apply changes to the ACTOR
 		const { changes } = roll.options;
 		if ( changes ) {
-			const effect = new ActiveEffect({
+			const effect = new CONFIG.ActiveEffect.documentClass({
 				name: "Roll Modifiers", type: "base",
 				disabled: false,
-				changes: changes,
+				[CHANGES_PATH]: toCoreChangeData(changes),
 			});
 			for (const change of changes) {
 				effect.apply(this.parent, change);

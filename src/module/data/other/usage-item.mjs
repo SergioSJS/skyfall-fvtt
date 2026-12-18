@@ -1,3 +1,4 @@
+import { EFFECT_MODES } from "../../helpers/effect-compat.mjs";
 import D20Roll from "../../dice/d20-roll.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 
@@ -279,11 +280,11 @@ export default class UsageItem extends foundry.abstract.DataModel {
     return;
 		const delta = this._castChangeDelta(change.value);
     switch ( change.mode ) {
-      case CONST.ACTIVE_EFFECT_MODES.ADD: return this._applyChangeAdd(value, delta, model, change);
-      case CONST.ACTIVE_EFFECT_MODES.MULTIPLY: return this._applyChangeMultiply(value, delta, model, change);
-      case CONST.ACTIVE_EFFECT_MODES.OVERRIDE: return this._applyChangeOverride(value, delta, model, change);
-      case CONST.ACTIVE_EFFECT_MODES.UPGRADE: return this._applyChangeUpgrade(value, delta, model, change);
-      case CONST.ACTIVE_EFFECT_MODES.DOWNGRADE: return this._applyChangeDowngrade(value, delta, model, change);
+      case EFFECT_MODES.ADD: return this._applyChangeAdd(value, delta, model, change);
+      case EFFECT_MODES.MULTIPLY: return this._applyChangeMultiply(value, delta, model, change);
+      case EFFECT_MODES.OVERRIDE: return this._applyChangeOverride(value, delta, model, change);
+      case EFFECT_MODES.UPGRADE: return this._applyChangeUpgrade(value, delta, model, change);
+      case EFFECT_MODES.DOWNGRADE: return this._applyChangeDowngrade(value, delta, model, change);
     }
     return this._applyChangeCustom(value, delta, model, change);
   }

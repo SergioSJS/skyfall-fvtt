@@ -1,3 +1,4 @@
+import { placeAreaRegion, templateTypeForShape } from "../helpers/ability-template.mjs";
 
 export default class SkyfallChatMessage extends ChatMessage {
 
@@ -419,8 +420,13 @@ export default class SkyfallChatMessage extends ChatMessage {
 			line: 'square',
 		}
 		if (!templates) return;
+		const t = templateTypeForShape(templates.t);
+		// Foundry v14: MeasuredTemplate virou Region
+		if (canvas.regions?.placeRegion) {
+			return placeAreaRegion({ t, distance: templates.distance, width: templates.width });
+		}
 		const templateData = {
-			t: templates[templates.t],
+			t: t,
 			user: game.user.id,
 			distance: templates.distance,
 			width: templates.width ?? null,

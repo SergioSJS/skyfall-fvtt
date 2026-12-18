@@ -183,7 +183,7 @@ export default class SkyfallMigrationHelper {
 				// ATTACK
 				if ( doc.system.attack ) {
 					const {ability, bonus} = doc.system.attack;
-					const id = randomID(16);
+					const id = foundry.utils.randomID(16);
 					const r = { label: 'Ataque', type: 'attack', terms: [] };
 					r.terms.push({
 						expression: `@${ability ?? 'str'}`, flavor: '', data: 'ability', source: 'weapon',
@@ -202,7 +202,7 @@ export default class SkyfallMigrationHelper {
 				// DAMAGE;
 				if ( doc.system.damage ) {
 					const {die, versatile, ability, bonus} = doc.system.damage;
-					const id = randomID(16);
+					const id = foundry.utils.randomID(16);
 					const r = { label: 'Dano', type: 'damage', terms: [] };
 					r.terms.push({expression: die, flavor: '', data: '', source: 'weapon'});
 					r.terms.push({
@@ -216,7 +216,7 @@ export default class SkyfallMigrationHelper {
 					}
 					rolls[id] = r;
 					if ( descriptors.has('versatile') && versatile) {
-						const id = randomID(16);
+						const id = foundry.utils.randomID(16);
 						const rv = { ...r, label: 'Dano Versátil'};
 						rv.terms[0].expression = versatile;
 						rolls[id] = rv;
@@ -225,7 +225,7 @@ export default class SkyfallMigrationHelper {
 			}
 			if( ['consumable'].includes(doc.type) ) {
 				const {formula} = doc.system.damage;
-				const id = randomID(16);
+				const id = foundry.utils.randomID(16);
 				const r = { label: 'Dano', type: 'damage', terms: [] };
 				r.terms.push({
 					expression: formula, flavor: '', data: '', source: 'consumable',
@@ -239,7 +239,7 @@ export default class SkyfallMigrationHelper {
 				
 				if ( doc.system.attack?.ability && doc.system.attack?.protection ) {
 					const {ability, protection} = doc.system.attack;
-					const id = randomID(16);
+					const id = foundry.utils.randomID(16);
 					const r = { label: 'Ataque', type: 'attack', terms: [], protection };
 					
 					let expression = `@${ability}`;
@@ -253,7 +253,7 @@ export default class SkyfallMigrationHelper {
 				}
 				if ( doc.system.attack?.damage ) {
 					const {damage} = doc.system.attack;
-					const id = randomID(16);
+					const id = foundry.utils.randomID(16);
 					const r = { label: 'Dano', type: 'damage', terms: [] };
 					r.terms = damage.split(/\+|-/g).map( t => ({
 						expression: t.trim(), flavor: '', data: '', source: '',
@@ -262,7 +262,7 @@ export default class SkyfallMigrationHelper {
 				}
 				if ( doc.system.effect.damage ) {
 					const {damage} = doc.system.effect;
-					const id = randomID(16);
+					const id = foundry.utils.randomID(16);
 					const r = { label: 'Dano', type: 'damage', terms: [] };
 					r.terms = damage.split(/\+|-/g).map( t => ({
 						expression: t.trim(), flavor: '', data: '', source: '',

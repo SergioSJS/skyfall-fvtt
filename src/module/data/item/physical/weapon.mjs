@@ -111,12 +111,12 @@ export default class Weapon extends PhysicalItemData {
 		return [
 			{
 				key: "system.attack.ability",
-				mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+				mode: 5 /* OVERRIDE */,
 				value: this.attack.ability,
 			},
 			{
 				key: "system.attack.damage",
-				mode: CONST.ACTIVE_EFFECT_MODES.OVERRIDE,
+				mode: 5 /* OVERRIDE */,
 				value: this.attack.damage,
 			}
 		]

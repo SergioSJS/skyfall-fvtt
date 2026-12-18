@@ -370,10 +370,12 @@ export default class Character extends Creature {
 		const items = await Promise.all(SYSTEM.initialItems.map(i => fromUuid(i)));
 		const createList = [];
 		for (const item of items) {
+			// Itens iniciais vêm do módulo skyfall-core; sem ele, fromUuid devolve null
+			if (!item) continue;
 			if (this.parent.items.find(i => i.name == item.name)) continue;
 			createList.push(item.toObject());
 		}
-		if (createList) {
+		if (createList.length) {
 			this.parent.createEmbeddedDocuments('Item', createList);
 		}
 	}

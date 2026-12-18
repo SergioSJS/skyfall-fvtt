@@ -11,17 +11,20 @@
     "rollup": "npx rollup --config",
     "rollupcw": "npx rollup --config --watch",
     "lint": "eslint skyfall.mjs src/module/**/* static/templates/**/*",
-    "lint:fix": "eslint --fix skyfall.mjs src/module/**/* static/templates/**/*"
+    "lint:fix": "eslint --fix skyfall.mjs src/module/**/* static/templates/**/*",
+    "e2e:sondar": "node scripts/e2e/sondar.mjs",
+    "e2e:prints": "node scripts/e2e/prints.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^9.27.0",
     "@foundryvtt/foundryvtt-cli": "^1.1.0",
     "@guanghechen/rollup-plugin-copy": "^6.0.0",
-    "@eslint/js": "^9.27.0",
     "@html-eslint/eslint-plugin": "^0.26.0",
     "@html-eslint/parser": "^0.26.0",
     "@stylistic/eslint-plugin": "^4.3.0",
     "eslint": "^9.27.0",
     "less": "^4.3.0",
+    "playwright": "^1.62.1",
     "rollup": "^4.41.1"
   },
   "author": "Vizael",

@@ -1088,7 +1088,7 @@ export const SkyfallSheetMixin = Base => {
 
 		static async #createRoll(event, target) {
 			const updateData = {};
-			updateData[`system.rolls.${randomID(16)}`] = {
+			updateData[`system.rolls.${foundry.utils.randomID(16)}`] = {
 				label: 'NEW ROLL',
 				type: 'attack',
 			}

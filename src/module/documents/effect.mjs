@@ -1,3 +1,4 @@
+import { IS_V14, toCoreChange } from "../helpers/effect-compat.mjs";
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
 const { renderTemplate } = foundry.applications.handlebars;
 export default class SkyfallEffect extends ActiveEffect {
@@ -11,7 +12,11 @@ export default class SkyfallEffect extends ActiveEffect {
 	 * @type {boolean}
 	 */
 	get isTemporary() {
-		const duration = this.duration.seconds ?? (this.duration.rounds || this.duration.turns) ?? 0;
+		const d = this.duration;
+		// v14: duração virou {value, units}; v13: seconds/rounds/turns
+		const duration = IS_V14
+			? (Number.isFinite(d.value) ? d.value : 0)
+			: (d.seconds ?? (d.rounds || d.turns) ?? 0);
 		const special = this.system.specialDuration;
 		return special || (duration > 0) || (this.statuses.size > 0);
 	}
@@ -100,7 +105,8 @@ export default class SkyfallEffect extends ActiveEffect {
 
 	/** @override */
 	prepareBaseData() {
-
+		// v14: o core liga cada change ao efeito e resolve a prioridade padrão aqui
+		super.prepareBaseData();
 	}
 
 	/** @override */
@@ -238,10 +244,30 @@ export default class SkyfallEffect extends ActiveEffect {
 	/*  Methods                                     */
 	/* -------------------------------------------- */
 
+	/**
+	 * Aplica uma change a um ator. Caminho do v13 (chamado pelo core) e de chamadas
+	 * diretas do sistema nas duas versões.
+	 */
 	apply(actor, change) {
 		let allowed = this.applyRollData(change);
 		if (!allowed) return;
+		if (IS_V14) {
+			return this.constructor.applyChange(actor, toCoreChange(change), { skyfallPrepared: true });
+		}
 		return super.apply(actor, change);
+	}
+
+	/**
+	 * Caminho do v14: o core chama este método estático em vez de `apply`.
+	 * Resolve as chaves e fórmulas do Skyfall (`@`, `_`, `?condição:`) antes do core.
+	 * @inheritDoc
+	 */
+	static applyChange(targetDoc, change, options = {}) {
+		const { skyfallPrepared, ...rest } = options;
+		if (!skyfallPrepared && change.effect instanceof SkyfallEffect) {
+			if (!change.effect.applyRollData(change)) return {};
+		}
+		return super.applyChange(targetDoc, change, rest);
 	}
 
 	applyRollData(change) {
@@ -262,6 +288,8 @@ export default class SkyfallEffect extends ActiveEffect {
 			change.condition = Roll.replaceFormulaData(change.condition, parent.getRollData());
 			console.log("CHANGE CONDITION", change);
 		}
+		// v14 migra valores de change para número; as fórmulas abaixo esperam texto
+		if (typeof change.value !== "string") change.value = String(change.value ?? "");
 		change.value = Roll.replaceFormulaData(change.value, parent.getRollData());
 		if (granparent.documentName == "Actor") {
 			change.value = Roll.replaceFormulaData(change.value, granparent.getRollData());

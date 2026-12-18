@@ -1,8 +1,9 @@
+import { EFFECT_MODES } from "../../helpers/effect-compat.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 const {
 	Coin, DiceTerm, Die, FateDie, FunctionTerm, NumericTerm, OperatorTerm, ParentheticalTerm, PoolTerm, RollTerm, StringTerm
 } = foundry.dice.terms;
-const MODE = CONST.ACTIVE_EFFECT_MODES;
+const MODE = EFFECT_MODES;
 
 export default class RollModification {
 	
