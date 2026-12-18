@@ -1,8 +1,8 @@
 {
   "id": "skyfall",
   "title": "Skyfall RPG",
-  "description": "Sistema de Skyfall RPG para o FoundryVTT!",
-  "version": "1.0.1",
+  "description": "Sistema de Skyfall RPG para o FoundryVTT! (fork com suporte ao Foundry v14)",
+  "version": "1.0.2",
   "url": "https://github.com/Capycat-Games/skyfall-fvtt/",
   "manifest": "#{MANIFEST}#",
   "download": "#{MANIFEST}#",

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.0.2
+- Compatibilidade. Adicionado. Suporte ao Foundry VTT v14 (continua funcionando no v13). O manifesto não trava mais em `maximum: 13`.
+- Efeitos Ativos. Corrigido. Changes no formato do v14 (`system.changes` com `type` string); o pipeline de Modificações funciona nas duas versões.
+- Ficha de Efeito. Corrigido. No v14 usa as abas de Duração e Changes do core; a Duração Especial continua disponível.
+- Mensagem de Habilidade. Corrigido. Posicionar área cria uma Região no v14 (o MeasuredTemplate foi absorvido pelas Regiões). No v13 o tipo do template saía indefinido e "linha" não era um tipo válido.
+- Redução de Dano. Corrigido. Efeitos que reduzem a RD não eram descartados no v14 quando o resultado ficava negativo.
+- Personagem e Parceiro. Corrigido. Criar um ator sem o módulo skyfall-core instalado não quebra mais.
+- Ficha de Item. Corrigido. Campos de Usos do Equipamento não renderizavam.
+
 ## 1.0.1
 - Ficha de Personagem. Corrigido. Items na aba de Características não eram arrastáveis.
 - Ficha de Personagem. Corrigido. Um bug fazia com que somente a primeira Herança do Legado era aninhada, enquanto as outras eram colocadas em "Bônus".

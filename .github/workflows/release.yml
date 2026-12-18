@@ -1,88 +1,81 @@
-# Adapted from Crucible and Draw Steel
-# System Release Workflow
+# Release do sistema
+#
+# Publicar uma release no GitHub com tag `release-X.Y.Z` (ou `vX.Y.Z`) dispara este
+# workflow. Ele:
+#   1. tira a versão da tag (o system.json do repositório não precisa ser editado);
+#   2. grava no manifesto a versão e as URLs deste repositório (fork ou original);
+#   3. compila e anexa skyfall.zip e system.json à release.
+#
+# Instalação no Foundry pelo manifesto estável:
+#   https://github.com/<dono>/<repo>/releases/latest/download/system.json
 
-# Useful References:
-#   - https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions
-#   - https://docs.github.com/en/actions/learn-github-actions/contexts
-#   - https://docs.github.com/en/actions/learn-github-actions/environment-variables
-#   - https://docs.github.com/en/actions/using-workflows/triggering-a-workflow
-#   - https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows
-#   - https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#on
-# Notes
-#   `github.event.release.tag_name` was used to get the tag name, but it returned empty
-
-name: System Release Build
-
-env:
-  NODE_VERSION: 22
-  LATEST_MANIFEST_URL: "https://github.com/${{github.repository}}/releases/latest/download/system.json"
-  RELEASE_DOWNLOAD_URL: "https://github.com/${{github.repository}}/releases/download/${{ github.event.release.tag_name }}/skyfall.zip"
-
-# Old:
-# push:
-#   tags:
-#     - "release-*"
+name: Release
 
 on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install node
-        uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: 22
+          cache: npm
 
-      - name: Cache Node.js modules
-        uses: actions/cache@v4
-        with:
-          path: .npm
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.OS }}-node-
-            ${{ runner.OS }}-
+      - name: Instalar dependências
+        run: npm ci
 
-      - name: Install dependencies
-        run: npm ci --cache .npm --prefer-offline
+      - name: Versão a partir da tag
+        run: |
+          VERSION="${TAG#release-}"
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' não tem versão reconhecível (use release-X.Y.Z ou vX.Y.Z)"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
-      # Modify "system.json" with values specific to the release.
-      - name: Modify Module Manifest With Release-Specific Values
-        id: sub_manifest_link_version
-        uses: microsoft/variable-substitution@v1
-        with:
-          files: "static/system.json"
-        env:
-          esmodules.0: "skyfall.mjs"
-          manifest: ${{env.LATEST_MANIFEST_URL}}
-          download: ${{env.RELEASE_DOWNLOAD_URL}}
-          flags.hotReload: false
+      - name: Manifesto da release
+        run: |
+          jq --arg version "$VERSION" \
+             --arg url "$REPO_URL" \
+             --arg manifest "$REPO_URL/releases/latest/download/system.json" \
+             --arg download "$REPO_URL/releases/download/$TAG/skyfall.zip" \
+             '.version = $version
+              | .url = $url
+              | .bugs = ($url + "/issues")
+              | .manifest = $manifest
+              | .download = $download
+              | del(.flags.hotReload)' \
+             static/system.json > system.json.tmp
+          mv system.json.tmp static/system.json
+          cat static/system.json | jq '{version, url, manifest, download, compatibility}'
 
-      # Compile Database Packs, JavaScript, and CSS
-      - name: Compile
+      - name: Compilar
         run: npm run build
 
-      # Create a "system.zip" archive containing all the system's required files.
-      # zip --recurse-paths ./skyfall.zip dist/*
-      - name: Create System Archive
-        run: (cd dist; zip --recurse-paths ../skyfall.zip ./)
+      - name: Conferir o pacote
+        run: |
+          for f in skyfall.mjs skyfall.css skyfallV13.css system.json lang/pt.json lang/en.json templates; do
+            test -e "dist/$f" || { echo "::error::dist/$f não existe"; exit 1; }
+          done
+          test "$(jq -r .version dist/system.json)" = "$VERSION"
 
-      # Update the GitHub release with the manifest and system archive files.
-      - name: Update Release With Files
-        id: create_version_release
-        uses: ncipollo/release-action@v1
-        with:
-          allowUpdates: true
-          name: ${{ github.event.release.name }}
-          draft: ${{ github.event.release.unpublished }}
-          prerelease: ${{ github.event.release.prerelease }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: './static/system.json, ./skyfall.zip'
-          tag: ${{ github.event.release.tag_name }}
-          body: ${{ github.event.release.body }}
+      - name: Empacotar
+        run: (cd dist && zip -qr ../skyfall.zip .)
+
+      - name: Anexar à release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/system.json skyfall.zip --clobber
